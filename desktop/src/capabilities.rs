@@ -26,7 +26,8 @@ pub struct DesktopCapabilities {
 impl DesktopCapabilities {
     pub fn from_env() -> Self {
         Self {
-            self_update: env_flag(SELF_UPDATE_ENV),
+            self_update: option_env!("OPENPENCIL_BUILD_WITHOUT_UPDATER").is_none()
+                && env_flag(SELF_UPDATE_ENV),
             host_processes: env_flag(HOST_PROCESSES_ENV),
         }
     }

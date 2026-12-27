@@ -1,0 +1,44 @@
+name: Fixed desktop build
+
+on:
+  push:
+    branches: [build/fixed-desktop]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      OPENPENCIL_BUILD_WITHOUT_UPDATER: '1'
+      NODE_OPTIONS: --max-old-space-size=8192
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.x
+          package-manager-cache: false
+      - name: Add the Rust target
+        shell: bash
+        run: rustup target add x86_64-pc-windows-msvc
+      - uses: ./.github/actions/setup/workspace
+        with:
+          cache-scope: desktop
+      - name: Build the installer
+        shell: bash
+        run: bun tauri build --target x86_64-pc-windows-msvc --config desktop/tauri.fixed.conf.json
+      - name: Record the checksum
+        shell: bash
+        run: |
+          mkdir out
+          cp target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe out/ || cp desktop/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe out/
+          cd out && sha256sum *.exe | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: openpencil-fixed-windows
+          path: out/*
+          if-no-files-found: error
