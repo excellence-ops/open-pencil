@@ -25,10 +25,16 @@ import MenuScrollArea from '@/components/ui/menu/MenuScrollArea.vue'
  * Right-clicking the toolbar moves it to another edge or end, or opens its Settings page, unless
  * the toolbar is `disabled` for customizing, as a board's fixed one is.
  */
-const { disabled = false, dockable = false } = defineProps<{
+const {
+  disabled = false,
+  dockable = false,
+  free = false
+} = defineProps<{
   disabled?: boolean
   /** Offers the edges and alignments; the mobile toolbar has a fixed place. */
   dockable?: boolean
+  /** The toolbar was dragged off the edges, so none of them is the current one. */
+  free?: boolean
 }>()
 
 const settings = useMessages('settings')
@@ -57,7 +63,7 @@ function alignTo(value: unknown) {
           <template v-if="dockable">
             <ContextMenuLabel :class="menu.label">{{ settings.toolbarPosition }}</ContextMenuLabel>
             <ContextMenuRadioGroup
-              :model-value="side"
+              :model-value="free ? '' : side"
               :aria-label="settings.toolbarPosition"
               @update:model-value="dock"
             >
@@ -77,7 +83,7 @@ function alignTo(value: unknown) {
             <ContextMenuSeparator :class="menu.separator" />
             <ContextMenuLabel :class="menu.label">{{ settings.toolbarAlignment }}</ContextMenuLabel>
             <ContextMenuRadioGroup
-              :model-value="align"
+              :model-value="free ? '' : align"
               :aria-label="settings.toolbarAlignment"
               @update:model-value="alignTo"
             >

@@ -3,7 +3,11 @@ import { useViewportKind } from '@open-pencil/vue/editor/viewport-kind'
 import { ToolbarRoot } from '@open-pencil/vue/primitives/Toolbar'
 
 import { useEditorStore } from '@/app/editor/active-store'
-import { useToolbarCanvasRoom, type ToolbarDock } from '@/app/editor/toolbar/dock'
+import {
+  DEFAULT_TOOLBAR_DOCK,
+  useToolbarCanvasRoom,
+  type ToolbarDock
+} from '@/app/editor/toolbar/dock'
 import { appPreferences, updateToolbarDock } from '@/app/settings/preferences/store'
 import { toolIcons } from '@/components/icons'
 import { useToolbarContents } from '@/components/toolbar/contents'
@@ -14,7 +18,7 @@ import ToolbarContextMenu from '@/components/toolbar/ToolbarContextMenu.vue'
 import { useMenuUI } from '@/components/ui/menu/menu'
 
 /** A phone's toolbar sits along the bottom, wherever the desktop one is docked. */
-const PHONE_DOCK: Readonly<ToolbarDock> = { side: 'bottom', align: 'center' }
+const PHONE_DOCK: Readonly<ToolbarDock> = { side: 'bottom', align: 'center', at: null }
 
 const store = useEditorStore()
 const { isMobile } = useViewportKind()
@@ -36,7 +40,11 @@ const toolbarUI = { flyoutContent: flyoutMenuCls.content }
     @update:side="updateToolbarDock({ side: $event })"
     @update:align="updateToolbarDock({ align: $event })"
   >
-    <ToolbarContextMenu :disabled="!customizable" :dockable="!isMobile">
+    <ToolbarContextMenu
+      :disabled="!customizable"
+      :dockable="!isMobile"
+      :free="appPreferences.toolbarDock.at !== null"
+    >
       <DesktopToolbar
         v-if="!isMobile"
         :items="items"
@@ -47,8 +55,12 @@ const toolbarUI = { flyoutContent: flyoutMenuCls.content }
         :tool-shortcuts="toolShortcuts"
         :side="appPreferences.toolbarDock.side"
         :align="appPreferences.toolbarDock.align"
+        :at="appPreferences.toolbarDock.at"
+        :movable="customizable"
         :ui="toolbarUI"
         @set-tool="toolbar.setTool"
+        @move="updateToolbarDock"
+        @reset="updateToolbarDock(DEFAULT_TOOLBAR_DOCK)"
       >
         <template #action="{ action, side, align }">
           <ToolbarAction :action="action" :side="side" :align="align" :ui="toolbarUI" />

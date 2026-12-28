@@ -9,15 +9,25 @@ import {
 } from '@open-pencil/vue/primitives/Toolbar'
 
 import type { EditorStore } from '@/app/editor/active-store'
+import type { ToolbarPlace } from '@/app/editor/toolbar/place'
 
-/** Where the desktop toolbar floats over the canvas: an edge, and a place along it. */
+/** Where the desktop toolbar floats over the canvas: an edge and a place along it, or `at`. */
 export interface ToolbarDock {
   side: ToolbarSide
   align: ToolbarAlign
+  /**
+   * Where it was dragged to, as a share of the room on each axis from 0 to 1; null while docked.
+   * `side` still says which way it runs.
+   */
+  at: ToolbarPlace | null
 }
 
 /** Figma's place for it: centered along the bottom edge. */
-export const DEFAULT_TOOLBAR_DOCK: Readonly<ToolbarDock> = { side: 'bottom', align: 'center' }
+export const DEFAULT_TOOLBAR_DOCK: Readonly<ToolbarDock> = {
+  side: 'bottom',
+  align: 'center',
+  at: null
+}
 
 export function isToolbarSide(value: unknown): value is ToolbarSide {
   return TOOLBAR_SIDES.some((side) => side === value)
@@ -32,7 +42,7 @@ const TOOLBAR_CHROME = 50
 
 /**
  * The floating UI over each canvas edge that zooming to fit keeps clear of: the toolbar on its
- * edge, or nothing while it is away.
+ * edge, or nothing while it is away or was dragged off the edges.
  */
 export function toolbarChrome(side: ToolbarSide | null): ViewportInsets {
   const chrome = { left: 0, right: 0, top: 0, bottom: 0 }
@@ -46,7 +56,9 @@ export function toolbarChrome(side: ToolbarSide | null): ViewportInsets {
  * redraw once it moves. Without the toolbar, as in a preview, nothing floats over the canvas.
  */
 export function useToolbarCanvasRoom(store: EditorStore, dock: MaybeRefOrGetter<ToolbarDock>) {
-  watchEffect(() => store.setViewportChrome(toolbarChrome(toValue(dock).side)))
+  watchEffect(() =>
+    store.setViewportChrome(toolbarChrome(toValue(dock).at ? null : toValue(dock).side))
+  )
   onScopeDispose(() => store.setViewportChrome(toolbarChrome(null)))
   watch(
     () => toValue(dock),

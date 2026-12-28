@@ -298,6 +298,8 @@ const timeSchema = v.pipe(v.number(), v.integer(), v.minValue(0))
 const snapping = defaults.editing.snapping
 
 /** Stored preferences, read field by field so one bad value keeps the rest. */
+const toolbarShareSchema = v.pipe(v.number(), v.minValue(0), v.maxValue(1))
+
 const appPreferencesSchema = section({
   appearance: section({
     interfaceScale: v.fallback(v.picklist(INTERFACE_SCALES), defaults.appearance.interfaceScale),
@@ -367,7 +369,8 @@ const appPreferencesSchema = section({
   toolbar: toolbarLayoutSchema,
   toolbarDock: section({
     side: v.fallback(v.picklist(TOOLBAR_SIDES), defaults.toolbarDock.side),
-    align: v.fallback(v.picklist(TOOLBAR_ALIGNS), defaults.toolbarDock.align)
+    align: v.fallback(v.picklist(TOOLBAR_ALIGNS), defaults.toolbarDock.align),
+    at: v.fallback(v.nullable(v.object({ x: toolbarShareSchema, y: toolbarShareSchema })), null)
   }),
   frameHeader: frameHeaderSchema,
   onboarding: section({
@@ -540,10 +543,11 @@ export function updateToolbarLayout(toolbar: ToolbarLayout): void {
   appPreferences.value = { ...stored(), toolbar }
 }
 
+/** Picking an edge or an alignment docks a toolbar that was dragged off the edges. */
 export function updateToolbarDock(changes: Partial<ToolbarDock>): void {
   appPreferences.value = {
     ...stored(),
-    toolbarDock: { ...stored().toolbarDock, ...changes }
+    toolbarDock: { ...stored().toolbarDock, at: null, ...changes }
   }
 }
 
