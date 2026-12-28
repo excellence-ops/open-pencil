@@ -107,12 +107,12 @@ export function useToolbarDrag(
     { capture: true }
   )
 
-  /** How far the drag has carried the toolbar, in CSS pixels right and down. */
-  const offset = computed(() => {
-    if (!state.value) return { x: 0, y: 0 }
+  /** Carries the toolbar from its saved place while it is dragged. */
+  const transform = computed(() => {
+    if (!state.value) return undefined
     const { at, from } = state.value
-    return { x: (at.x - from.x) * sign.value, y: at.y - from.y }
+    return `translate(${(at.x - from.x) * sign.value}px, ${at.y - from.y}px)`
   })
 
-  return { offset, start, move, end, cancel }
+  return { transform, start, move, end, cancel }
 }
