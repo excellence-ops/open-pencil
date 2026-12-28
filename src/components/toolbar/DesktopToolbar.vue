@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { compact } from 'es-toolkit'
 import { ToolbarRoot } from 'reka-ui'
 import { tv } from 'tailwind-variants'
 import { computed, useTemplateRef, watch } from 'vue'
@@ -90,7 +91,7 @@ const clearance = useToolbarClearance(
 /** Down from its place to clear the bar above, and along with the pointer while it is dragged. */
 const placed = computed(() => {
   const { transform, maxHeight } = clearance.value
-  return { transform: [drag.transform.value, transform].filter(Boolean).join(' '), maxHeight }
+  return { transform: compact([drag.transform.value, transform]).join(' '), maxHeight }
 })
 watch(clearance, () => emit('moved'), { flush: 'post' })
 
