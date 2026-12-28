@@ -15,8 +15,12 @@ import type { ToolbarAlign, ToolbarSide } from '@open-pencil/vue/primitives/Tool
 import { toolbarToolTestId } from '@open-pencil/vue/testing'
 
 import { useToolbarClearance } from '@/app/editor/toolbar/clearance'
+import type { ToolbarDock } from '@/app/editor/toolbar/dock'
+import { useToolbarDrag } from '@/app/editor/toolbar/drag'
 import type { ToolbarAction, ToolbarItem as ToolbarLayoutItem } from '@/app/editor/toolbar/layout'
+import { freePlaceStyle, type ToolbarPlace } from '@/app/editor/toolbar/place'
 import { toolTip } from '@/app/editor/toolbar/shortcuts'
+import { useInterfaceDirection } from '@/app/i18n/direction'
 import ShapeToolButton from '@/components/toolbar/ShapeToolButton.vue'
 import ToolButton from '@/components/toolbar/ToolButton.vue'
 import ToolFlyout from '@/components/toolbar/ToolFlyout.vue'
@@ -34,6 +38,8 @@ const {
   side = 'bottom',
   align = 'center',
   below = null,
+  at = null,
+  movable = false,
   ui
 } = defineProps<{
   items: ToolbarLayoutItem[]
@@ -48,22 +54,43 @@ const {
   align?: ToolbarAlign
   /** A bar over the same canvas that the toolbar keeps under where they would meet. */
   below?: HTMLElement | null
+  /** Where it was dragged to, off the edges; null while docked. */
+  at?: ToolbarPlace | null
+  /** Shows a grip that drags the toolbar over the canvas. */
+  movable?: boolean
   ui?: ToolbarUI
 }>()
 
 const styles = computed(() => tv(toolbarTheme)({ side, align }))
 const popupSide = computed(() => toolbarPopupSide(side))
 
+const emit = defineEmits<{
+  setTool: [tool: Tool]
+  /** The toolbar was dragged elsewhere. */
+  move: [dock: ToolbarDock]
+  /** Its grip was double-clicked, which puts the toolbar back where it started. */
+  reset: []
+}>()
+
 const root = useTemplateRef('root')
+const direction = useInterfaceDirection()
+const drag = useToolbarDrag(
+  root,
+  () => ({ side, align, at }),
+  direction,
+  (dock) => emit('move', dock)
+)
 const clearance = useToolbarClearance(
   root,
   () => below,
-  () => ({ side, align })
+  () => ({ side, align, at })
 )
-
-const emit = defineEmits<{
-  setTool: [tool: Tool]
-}>()
+/** Down from its place to clear the bar above, and along with the pointer while it is dragged. */
+const moved = computed(() => {
+  const x = drag.offset.value.x
+  const y = drag.offset.value.y + clearance.value
+  return x || y ? { transform: `translate(${x}px, ${y}px)` } : null
+})
 
 /** The tool a flyout's button shows: the active one if it is in the flyout, else the last used. */
 function selectedTool(tool: EditorToolDef) {
@@ -85,14 +112,33 @@ defineSlots<{
     :data-side="side"
     :data-align="align"
     :data-orientation="toolbarOrientation(side)"
-    :class="styles.dock({ class: ui?.dock })"
-    :style="clearance > 0 ? { transform: `translateY(${clearance}px)` } : undefined"
+    :class="at ? styles.free({ class: ui?.free }) : styles.dock({ class: ui?.dock })"
+    :style="[at && freePlaceStyle(at, direction), moved]"
   >
     <ToolbarRoot
       data-test-id="toolbar"
       :orientation="toolbarOrientation(side)"
       :class="styles.bar({ class: ui?.bar })"
     >
+      <!-- For the pointer only: the context menu and Settings place the toolbar from the keyboard. -->
+      <span
+        v-if="movable"
+        aria-hidden="true"
+        data-test-id="toolbar-grip"
+        :class="styles.grip({ class: ui?.grip })"
+        @pointerdown="drag.start"
+        @pointermove="drag.move"
+        @pointerup="drag.end"
+        @pointercancel="drag.cancel"
+        @lostpointercapture="drag.cancel"
+        @dblclick="emit('reset')"
+      >
+        <icon-lucide-grip-vertical
+          v-if="toolbarOrientation(side) === 'horizontal'"
+          :class="styles.gripIcon({ class: ui?.gripIcon })"
+        />
+        <icon-lucide-grip-horizontal v-else :class="styles.gripIcon({ class: ui?.gripIcon })" />
+      </span>
       <template v-for="item in items" :key="item.kind === 'tool' ? item.tool.key : item.action">
         <slot
           v-if="item.kind === 'action'"

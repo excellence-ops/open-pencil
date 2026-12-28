@@ -4,7 +4,12 @@ const toolbarTheme = {
   slots: {
     /** The desktop toolbar's position over the canvas. */
     dock: 'absolute z-10 flex',
+    /** The dock of a toolbar dragged off the edges, whose place is set inline. */
+    free: 'absolute z-10 flex max-h-[calc(100%-3rem)] max-w-[calc(100%-3rem)]',
     bar: 'flex min-h-0 min-w-0 gap-0.5 rounded-xl bg-panel p-1 shadow-(--floating-bar-shadow) *:shrink-0',
+    /** The dots that drag the toolbar. */
+    grip: 'flex cursor-grab touch-none items-center justify-center text-muted opacity-50 transition-opacity select-none hover:opacity-100 active:cursor-grabbing',
+    gripIcon: 'size-3',
     button: [
       'flex size-8 cursor-pointer items-center justify-center border-none bg-transparent text-muted transition-colors',
       focusStyles.ring
@@ -39,23 +44,27 @@ const toolbarTheme = {
       top: {
         dock: 'top-8 max-w-[calc(100%-3rem)] items-center',
         bar: 'overflow-x-auto [scrollbar-width:none]',
+        grip: 'h-8 w-3',
         flyoutTrigger: 'h-8 w-3'
       },
       bottom: {
         dock: 'bottom-4 max-w-[calc(100%-3rem)] items-center',
         bar: 'overflow-x-auto [scrollbar-width:none]',
+        grip: 'h-8 w-3',
         flyoutTrigger: 'h-8 w-3'
       },
       left: {
         dock: 'inset-s-8 max-h-[calc(100%-3rem)] flex-col',
         bar: 'flex-col overflow-y-auto [scrollbar-width:none]',
         flyoutGroup: 'flex-col',
+        grip: 'h-3 w-8',
         flyoutTrigger: 'h-3 w-8'
       },
       right: {
         dock: 'inset-e-4 max-h-[calc(100%-3rem)] flex-col',
         bar: 'flex-col overflow-y-auto [scrollbar-width:none]',
         flyoutGroup: 'flex-col',
+        grip: 'h-3 w-8',
         flyoutTrigger: 'h-3 w-8'
       }
     },

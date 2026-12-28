@@ -28,15 +28,18 @@ const layout = computed({
   set: updateToolbarLayout
 })
 
+// A toolbar dragged off the edges is at none of them.
 const side = computed({
-  get: (): string => appPreferences.value.toolbarDock.side,
+  get: (): string =>
+    appPreferences.value.toolbarDock.at ? '' : appPreferences.value.toolbarDock.side,
   set: (value: string) => {
     if (isToolbarSide(value)) updateToolbarDock({ side: value })
   }
 })
 
 const align = computed({
-  get: (): string => appPreferences.value.toolbarDock.align,
+  get: (): string =>
+    appPreferences.value.toolbarDock.at ? '' : appPreferences.value.toolbarDock.align,
   set: (value: string) => {
     if (isToolbarAlign(value)) updateToolbarDock({ align: value })
   }

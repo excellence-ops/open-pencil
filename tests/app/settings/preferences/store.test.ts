@@ -161,14 +161,22 @@ describe('parseAppPreferences', () => {
   test('keeps the toolbar edge and alignment, defaulting each to the bottom center', () => {
     expect(
       parseAppPreferences({ toolbarDock: { side: 'left', align: 'start' } }).toolbarDock
-    ).toEqual({ side: 'left', align: 'start' })
+    ).toEqual({ side: 'left', align: 'start', at: null })
     expect(
       parseAppPreferences({ toolbarDock: { side: 'top', align: 'middle' } }).toolbarDock
-    ).toEqual({ side: 'top', align: 'center' })
+    ).toEqual({ side: 'top', align: 'center', at: null })
     expect(parseAppPreferences({ toolbarDock: 'left' }).toolbarDock).toEqual({
       side: 'bottom',
-      align: 'center'
+      align: 'center',
+      at: null
     })
+  })
+
+  test('keeps where the toolbar was dragged, and drops a place outside the canvas', () => {
+    const dockAt = (at: unknown) =>
+      parseAppPreferences({ toolbarDock: { side: 'left', align: 'end', at } }).toolbarDock
+    expect(dockAt({ x: 0.25, y: 1 })).toEqual({ side: 'left', align: 'end', at: { x: 0.25, y: 1 } })
+    expect(dockAt({ x: 2, y: 0 })).toEqual({ side: 'left', align: 'end', at: null })
   })
 })
 

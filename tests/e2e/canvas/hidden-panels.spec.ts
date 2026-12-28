@@ -125,3 +125,17 @@ for (const interfaceScale of [100, 150]) {
     })
   })
 }
+
+test('a toolbar dragged onto the pill goes under it', async ({ editor }) => {
+  await hidePanels(editor)
+  const pill = editor.locator('[data-mode="collapsed"]')
+  const grip = await editor.getByTestId('toolbar-grip').boundingBox()
+  const corner = await pill.boundingBox()
+  if (!grip || !corner) throw new Error('The pill and the toolbar must both show')
+  await editor.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2)
+  await editor.mouse.down()
+  await editor.mouse.move(corner.x + 60, corner.y + 30, { steps: 5 })
+  await editor.mouse.up()
+  await expect.poll(() => spaceUnder(pill, toolbar(editor))).toBeGreaterThan(0)
+  expect(await pill.boundingBox()).toEqual(corner)
+})
