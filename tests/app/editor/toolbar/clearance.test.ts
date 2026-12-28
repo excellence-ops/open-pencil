@@ -12,39 +12,21 @@ const box = (left: number, top: number, width: number, height: number) => ({
 describe('toolbarClearance', () => {
   const bar = box(28, 28, 200, 34)
 
-  test('moves the bar under a toolbar along the top edge', () => {
-    expect(toolbarClearance(bar, box(32, 32, 360, 40), 'top', 'ltr')).toEqual({
-      inline: 0,
-      block: 44
-    })
+  test('moves a toolbar in the same corner under the bar, whichever way it runs', () => {
+    expect(toolbarClearance(box(32, 32, 360, 40), bar, 8)).toBe(38)
+    expect(toolbarClearance(box(32, 32, 40, 360), bar, 8)).toBe(38)
   })
 
-  test('follows the size of the toolbar', () => {
-    expect(toolbarClearance(bar, box(32, 32, 360, 60), 'top', 'ltr').block).toBe(64)
+  test('follows the size of the bar', () => {
+    expect(toolbarClearance(box(32, 32, 360, 40), box(28, 28, 300, 51), 12)).toBe(59)
   })
 
-  test('moves the bar beside a toolbar along the starting edge', () => {
-    expect(toolbarClearance(bar, box(32, 32, 40, 360), 'left', 'ltr')).toEqual({
-      inline: 44,
-      block: 0
-    })
-    const mirrored = box(772, 28, 200, 34)
-    expect(toolbarClearance(mirrored, box(928, 32, 40, 360), 'left', 'rtl')).toEqual({
-      inline: 44,
-      block: 0
-    })
+  test('leaves a toolbar the bar does not reach', () => {
+    expect(toolbarClearance(box(400, 32, 360, 40), bar, 8)).toBe(0)
+    expect(toolbarClearance(box(32, 700, 360, 40), bar, 8)).toBe(0)
   })
 
-  test('leaves the bar in its corner when the toolbar does not reach it', () => {
-    expect(toolbarClearance(bar, box(400, 32, 360, 40), 'top', 'ltr')).toEqual({
-      inline: 0,
-      block: 0
-    })
-  })
-
-  test('moves a bar long enough to reach a centered toolbar', () => {
-    expect(toolbarClearance(box(28, 28, 500, 34), box(400, 32, 360, 40), 'top', 'ltr').block).toBe(
-      44
-    )
+  test('moves a centered toolbar once a long document name reaches it', () => {
+    expect(toolbarClearance(box(400, 32, 360, 40), box(28, 28, 500, 34), 8)).toBe(38)
   })
 })
