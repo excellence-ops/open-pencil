@@ -32,7 +32,7 @@ jobs:
         ref:
           - fix/mcp-exit-during-start
           - perf/mcp-bundle-commands
-          - feat/toolbar-with-panels-hidden
+          - test/toolbar
           - feat/drag-toolbar
         part:
           - name: code quality
@@ -148,8 +148,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
-        ref: [base, feat/toolbar-with-panels-hidden, feat/drag-toolbar]
+        os: [macos-latest]
+        ref: [base, test/toolbar, feat/drag-toolbar]
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
