@@ -1,4 +1,5 @@
-import type { Rect, Size } from '@open-pencil/scene-graph/primitives'
+import { marksOverlap } from '@open-pencil/core/canvas'
+import type { Rect, Size, Vector } from '@open-pencil/scene-graph/primitives'
 import {
   toolbarOrientation,
   type ToolbarAlign,
@@ -12,10 +13,7 @@ export const TOOLBAR_START_INSET_REM = 2
 export const TOOLBAR_END_INSET_REM = 1
 
 /** A place over the canvas, from its top starting corner. */
-export interface ToolbarPlace {
-  x: number
-  y: number
-}
+export type ToolbarPlace = Vector
 
 /** How near a docked place pulls the toolbar in, and the gap it keeps from other floating UI. */
 const SNAP_DISTANCE_PX = 12
@@ -60,15 +58,6 @@ export function holdToolbar(at: ToolbarPlace, area: ToolbarArea): ToolbarPlace {
   return { x: snap(at.x, axes.x), y: snap(at.y, axes.y) }
 }
 
-function meets(a: Rect, b: Rect, gap: number): boolean {
-  return (
-    a.x < b.x + b.width + gap &&
-    b.x < a.x + a.width + gap &&
-    a.y < b.y + b.height + gap &&
-    b.y < a.y + a.height + gap
-  )
-}
-
 /** The nearest place that covers no other floating UI, or the same one when there is no room. */
 export function clearToolbar(
   at: ToolbarPlace,
@@ -76,7 +65,9 @@ export function clearToolbar(
   obstacles: readonly Rect[]
 ): ToolbarPlace {
   const free = (place: ToolbarPlace) =>
-    !obstacles.some((obstacle) => meets({ ...place, ...area.toolbar }, obstacle, OBSTACLE_GAP_PX))
+    !obstacles.some((obstacle) =>
+      marksOverlap({ ...place, ...area.toolbar }, obstacle, OBSTACLE_GAP_PX)
+    )
   if (free(at)) return at
   const { x, y } = areaStops(area)
   const { width, height } = area.toolbar

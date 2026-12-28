@@ -108,11 +108,11 @@ export function useToolbarDrag(
   )
 
   /** Carries the toolbar from its saved place while it is dragged. */
-  const style = computed(() => {
+  const transform = computed(() => {
     if (!state.value) return undefined
     const { at, from } = state.value
-    return { transform: `translate(${(at.x - from.x) * sign.value}px, ${at.y - from.y}px)` }
+    return `translate(${(at.x - from.x) * sign.value}px, ${at.y - from.y}px)`
   })
 
-  return { style, start, move, end, cancel }
+  return { transform, start, move, end, cancel }
 }

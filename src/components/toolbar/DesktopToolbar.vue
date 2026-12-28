@@ -98,7 +98,7 @@ defineSlots<{
     :data-align="align"
     :data-orientation="toolbarOrientation(side)"
     :class="at ? styles.free({ class: ui?.free }) : styles.dock({ class: ui?.dock })"
-    :style="[at && freePlaceStyle(at, direction), drag.style.value]"
+    :style="[at && freePlaceStyle(at, direction), { transform: drag.transform.value }]"
   >
     <ToolbarRoot
       data-test-id="toolbar"
