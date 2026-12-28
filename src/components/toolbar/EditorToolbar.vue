@@ -56,7 +56,7 @@ const toolbarUI = { flyoutContent: flyoutMenuCls.content }
         :side="appPreferences.toolbarDock.side"
         :align="appPreferences.toolbarDock.align"
         :at="appPreferences.toolbarDock.at"
-        :movable="customizable"
+        movable
         :ui="toolbarUI"
         @set-tool="toolbar.setTool"
         @move="updateToolbarDock"

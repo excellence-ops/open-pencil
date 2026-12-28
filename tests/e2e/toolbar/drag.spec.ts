@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 
 import { expect, test as base } from '#tests/e2e/fixtures'
 import { CanvasHelper } from '#tests/helpers/canvas'
+import { boardDriver } from '#tests/helpers/canvas/board-driver'
 
 const test = base.extend<{ editor: Page }>({
   editor: async ({ page }, use) => {
@@ -84,4 +85,17 @@ test('Escape puts a dragged toolbar back', async ({ editor }) => {
   await editor.keyboard.press('Escape')
   await editor.mouse.up()
   expect(await boxOf(editor, 'toolbar')).toEqual(start)
+})
+
+test("a board's toolbar moves by its grip too", async ({ editor }) => {
+  await boardDriver(() => editor).open()
+  const before = await boxOf(editor, 'toolbar')
+  await holdAndMove(editor, -150, -200)
+  await editor.mouse.up()
+  await expect
+    .poll(async () => {
+      const now = await boxOf(editor, 'toolbar')
+      return [Math.round(now.x - before.x), Math.round(now.y - before.y)]
+    })
+    .toEqual([-150, -200])
 })
