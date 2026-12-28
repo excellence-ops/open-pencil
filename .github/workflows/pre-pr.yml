@@ -13,6 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  NODE_OPTIONS: --max-old-space-size=6144
   BASE: 34bcaddedf5c5511bb8d2648c7677cec57bf6812
   LFS: tests/fixtures/gold-preview.fig,tests/fixtures/circle-text.fig,tests/fixtures/slots.fig,tests/fixtures/variable-override-precedence.fig,tests/fixtures/fonts/*
   GIT_AUTHOR_NAME: ci
@@ -78,7 +79,7 @@ jobs:
             packages: 'true'
             commands: |
               bun run build-storybook
-              bun run test:feedback
+              GITHUB_REPOSITORY=open-pencil/open-pencil bun run test:feedback
           - name: unit app cli core
             packages: '@open-pencil/core @open-pencil/mcp'
             commands: |
@@ -135,9 +136,9 @@ jobs:
             echo "::group::$command"
             if bash -c "$command" < /dev/null; then result=PASS; else result=FAIL; failed=1; fi
             echo "::endgroup::"
-            echo "RESULT $result $command" | tee -a results.txt
+            echo "RESULT $result $command" | tee -a "$RUNNER_TEMP/results.txt"
           done <<< "$COMMANDS"
-          echo "SUMMARY"; cat results.txt
+          echo "SUMMARY"; cat "$RUNNER_TEMP/results.txt"
           exit $failed
 
   browser:
