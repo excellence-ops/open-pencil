@@ -1,0 +1,188 @@
+name: Before a pull request
+
+# Runs the upstream CI commands, and the browser suite, on branches merged with upstream master.
+on:
+  push:
+    branches: [ci/pre-pr]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pre-pr
+  cancel-in-progress: true
+
+env:
+  BASE: 34bcaddedf5c5511bb8d2648c7677cec57bf6812
+  LFS: tests/fixtures/gold-preview.fig,tests/fixtures/circle-text.fig,tests/fixtures/slots.fig,tests/fixtures/variable-override-precedence.fig,tests/fixtures/fonts/*
+  GIT_AUTHOR_NAME: ci
+  GIT_AUTHOR_EMAIL: ci@localhost
+  GIT_COMMITTER_NAME: ci
+  GIT_COMMITTER_EMAIL: ci@localhost
+
+jobs:
+  checks:
+    name: ${{ matrix.ref }} / ${{ matrix.part.name }}
+    runs-on: ${{ matrix.part.os || 'ubuntu-latest' }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        ref:
+          - fix/mcp-exit-during-start
+          - perf/mcp-bundle-commands
+          - feat/toolbar-with-panels-hidden
+          - feat/drag-toolbar
+        part:
+          - name: code quality
+            packages: 'true'
+            commands: |
+              bun run check:commits --from "$BASE" --to "$HEAD_SHA"
+              bun run format:check
+              bun run lint
+              bun run typecheck
+              bun run check:test-types
+              bun run check:native-test
+              bun run check:specs
+              bun run check:tools
+              bun run check:arch
+              bun run test:type-shapes
+              bun run check:cloud-off
+              bun run check:workflows
+              bun run check:dockerfiles
+          - name: package integrity
+            packages: 'true'
+            commands: |
+              bun run build:cli-programs --platforms containers
+              bun run test:packages
+              bun run test:cli-programs --platforms containers
+              bun run check:deps
+              bun run check:monorepo
+          - name: repository hygiene
+            packages: '@open-pencil/core @open-pencil/mcp'
+            commands: |
+              bun run check:icons
+              bun run check:i18n
+              bun run check:docs
+              bun run check:changelog
+              bun run check:audit
+              bun run check:secrets
+              bun run generate:mcp-catalog
+              bun run test:tools
+              bun packages/html-engine/scripts/wasm.ts
+              bun run test:kits
+              bun run test:dupes
+              bun run test:dupes:helpers
+              bun run test:dupes:rust
+          - name: storybook and feedback
+            packages: 'true'
+            commands: |
+              bun run build-storybook
+              bun run test:feedback
+          - name: unit app cli core
+            packages: '@open-pencil/core @open-pencil/mcp'
+            commands: |
+              bun run generate:mcp-catalog
+              bun tools/dev/unit-tests/src/run.ts app
+              bun tools/dev/unit-tests/src/run.ts cli
+              bun tools/dev/unit-tests/src/run.ts core
+          - name: unit dom fig mcp
+            packages: '@open-pencil/core @open-pencil/mcp'
+            commands: |
+              bun run generate:mcp-catalog
+              bun tools/dev/unit-tests/src/run.ts dom
+              bun tools/dev/unit-tests/src/run.ts fig
+              bun tools/dev/unit-tests/src/run.ts mcp
+          - name: unit render scene-graph vue
+            packages: '@open-pencil/core @open-pencil/mcp'
+            commands: |
+              bun run generate:mcp-catalog
+              bun tools/dev/unit-tests/src/run.ts render
+              bun tools/dev/unit-tests/src/run.ts scene-graph
+              bun tools/dev/unit-tests/src/run.ts vue
+          - name: macOS unit app mcp
+            os: macos-latest
+            packages: '@open-pencil/core @open-pencil/mcp'
+            commands: |
+              bun run generate:mcp-catalog
+              bun tools/dev/unit-tests/src/run.ts app
+              bun tools/dev/unit-tests/src/run.ts mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Merge with upstream master
+        shell: bash
+        run: |
+          echo "HEAD_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          git fetch -q https://github.com/open-pencil/open-pencil.git "$BASE"
+          git merge -q --no-edit "$BASE"
+      - uses: ./.github/actions/setup/workspace
+        with:
+          lfs: 'true'
+          lfs-include: ${{ env.LFS }}
+          packages: ${{ matrix.part.packages }}
+      - name: Run every command
+        shell: bash
+        env:
+          COMMANDS: ${{ matrix.part.commands }}
+        run: |
+          failed=0
+          while IFS= read -r command; do
+            [ -z "$command" ] && continue
+            echo "::group::$command"
+            if bash -c "$command" < /dev/null; then result=PASS; else result=FAIL; failed=1; fi
+            echo "::endgroup::"
+            echo "RESULT $result $command" | tee -a results.txt
+          done <<< "$COMMANDS"
+          echo "SUMMARY"; cat results.txt
+          exit $failed
+
+  browser:
+    name: browser ${{ matrix.os }} / ${{ matrix.ref }} / ${{ matrix.shard }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+        ref: [base, feat/toolbar-with-panels-hidden, feat/drag-toolbar]
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.ref == 'base' && 'ci/pre-pr' || matrix.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Merge with upstream master
+        shell: bash
+        run: |
+          git fetch -q https://github.com/open-pencil/open-pencil.git "$BASE"
+          git merge -q --no-edit "$BASE"
+      - uses: ./.github/actions/setup/workspace
+        with:
+          lfs: 'true'
+          lfs-include: ${{ env.LFS }}
+          packages: 'true'
+      - name: Install Chromium
+        shell: bash
+        run: bunx playwright install chromium
+      - name: Run the browser suite
+        shell: bash
+        env:
+          OPENPENCIL_TEST_SERVER: app
+          SHARD: ${{ matrix.shard }}
+          # The reference images are from macOS.
+          SNAPSHOTS: ${{ matrix.os == 'ubuntu-latest' && '--ignore-snapshots' || '' }}
+          PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
+        run: bunx playwright test --project=openpencil --grep-invert @real-llm --shard "$SHARD/4" --retries=1 --reporter=list,json $SNAPSHOTS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: ${{ matrix.os }}-${{ matrix.ref == 'base' && 'base' || (matrix.ref == 'feat/drag-toolbar' && 'drag' || 'toolbar') }}-${{ matrix.shard }}
+          path: |
+            results.json
+            test-results/**/*.png
+          retention-days: 7
