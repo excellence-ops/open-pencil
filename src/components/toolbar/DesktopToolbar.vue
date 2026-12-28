@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ToolbarRoot } from 'reka-ui'
 import { tv } from 'tailwind-variants'
-import { computed, useTemplateRef } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 
 import type { EditorToolDef, Tool } from '@open-pencil/core'
 import {
@@ -66,6 +66,8 @@ const popupSide = computed(() => toolbarPopupSide(side))
 
 const emit = defineEmits<{
   setTool: [tool: Tool]
+  /** The toolbar moved over the canvas to keep under `below`. */
+  moved: []
   /** The toolbar was dragged elsewhere. */
   move: [dock: ToolbarDock]
   /** Its grip was double-clicked, which puts the toolbar back where it started. */
@@ -86,11 +88,11 @@ const clearance = useToolbarClearance(
   () => ({ side, align, at })
 )
 /** Down from its place to clear the bar above, and along with the pointer while it is dragged. */
-const moved = computed(() => {
-  const x = drag.offset.value.x
-  const y = drag.offset.value.y + clearance.value
-  return x || y ? { transform: `translate(${x}px, ${y}px)` } : null
+const placed = computed(() => {
+  const { transform, maxHeight } = clearance.value
+  return { transform: [drag.transform.value, transform].filter(Boolean).join(' '), maxHeight }
 })
+watch(clearance, () => emit('moved'), { flush: 'post' })
 
 /** The tool a flyout's button shows: the active one if it is in the flyout, else the last used. */
 function selectedTool(tool: EditorToolDef) {
@@ -113,7 +115,7 @@ defineSlots<{
     :data-align="align"
     :data-orientation="toolbarOrientation(side)"
     :class="at ? styles.free({ class: ui?.free }) : styles.dock({ class: ui?.dock })"
-    :style="[at && freePlaceStyle(at, direction), moved]"
+    :style="[at && freePlaceStyle(at, direction), placed]"
   >
     <ToolbarRoot
       data-test-id="toolbar"
