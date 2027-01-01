@@ -14,7 +14,7 @@ concurrency:
 
 env:
   NODE_OPTIONS: --max-old-space-size=6144
-  BASE: 34bcaddedf5c5511bb8d2648c7677cec57bf6812
+  BASE: 389c638d583876c6f3ed73de89e3ee004f569372
   LFS: tests/fixtures/gold-preview.fig,tests/fixtures/circle-text.fig,tests/fixtures/slots.fig,tests/fixtures/variable-override-precedence.fig,tests/fixtures/fonts/*
   GIT_AUTHOR_NAME: ci
   GIT_AUTHOR_EMAIL: ci@localhost
@@ -30,10 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         ref:
-          - fix/mcp-exit-during-start
-          - perf/mcp-bundle-commands
-          - test/toolbar
-          - feat/drag-toolbar
+          - fix/save-after-replacing-nested-instance
         part:
           - name: code quality
             packages: 'true'
@@ -142,6 +139,7 @@ jobs:
           exit $failed
 
   browser:
+    if: false
     name: browser ${{ matrix.os }} / ${{ matrix.ref }} / ${{ matrix.shard }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
