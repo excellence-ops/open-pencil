@@ -3,7 +3,7 @@ name: Before a pull request
 # Runs the upstream CI commands, and the browser suite, on branches merged with upstream master.
 on:
   push:
-    branches: [ci/pre-pr]
+    branches: [ci/component-sync]
 
 permissions:
   contents: read
@@ -14,7 +14,7 @@ concurrency:
 
 env:
   NODE_OPTIONS: --max-old-space-size=6144
-  BASE: 389c638d583876c6f3ed73de89e3ee004f569372
+  BASE: eb60cb10c8262f7958cd0a96e1c7ab9ed9d9555e
   LFS: tests/fixtures/gold-preview.fig,tests/fixtures/circle-text.fig,tests/fixtures/slots.fig,tests/fixtures/variable-override-precedence.fig,tests/fixtures/fonts/*
   GIT_AUTHOR_NAME: ci
   GIT_AUTHOR_EMAIL: ci@localhost
