@@ -2,6 +2,7 @@ name: Before a pull request
 
 # Runs the upstream CI commands, and the browser suite, on branches merged with upstream master.
 on:
+  workflow_dispatch:
   push:
     branches: [ci/component-sync]
 
