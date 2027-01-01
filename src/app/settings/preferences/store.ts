@@ -5,7 +5,6 @@ import { toRaw } from 'vue'
 
 import { DEFAULT_SNAPPING_PREFERENCES, type SnappingPreferences } from '@open-pencil/core'
 import { COMMENT_SORTS, type CommentSort } from '@open-pencil/scene-graph/comments'
-import { TOOLBAR_ALIGNS, TOOLBAR_SIDES } from '@open-pencil/vue/primitives/Toolbar'
 
 import { DEFAULT_AGENT_STEPS, resolveAgentStepLimit } from '@/app/ai/reply/step-limit'
 import { WEB_PAGE_SIZES, type WebPageSize } from '@/app/document/io/url/viewport'
@@ -13,7 +12,7 @@ import { DEFAULT_FRAME_HEADER, type FrameHeaderLayout } from '@/app/editor/frame
 import { frameHeaderSchema } from '@/app/editor/frame-header/schema'
 import { DEFAULT_TOOLBAR_DOCK, type ToolbarDock } from '@/app/editor/toolbar/dock'
 import { DEFAULT_TOOLBAR_LAYOUT, type ToolbarLayout } from '@/app/editor/toolbar/layout'
-import { toolbarLayoutSchema } from '@/app/editor/toolbar/schema'
+import { toolbarDockSchema, toolbarLayoutSchema } from '@/app/editor/toolbar/schema'
 import { DEFAULT_RECENT_FILES_LIMIT } from '@/app/recent-files/limit'
 import { recentFilesLimitSchema } from '@/app/recent-files/schema'
 import { DEFAULT_ACCENT } from '@/app/shell/accent/palette'
@@ -300,8 +299,6 @@ const timeSchema = v.pipe(v.number(), v.integer(), v.minValue(0))
 const snapping = defaults.editing.snapping
 
 /** Stored preferences, read field by field so one bad value keeps the rest. */
-const toolbarShareSchema = v.pipe(v.number(), v.minValue(0), v.maxValue(1))
-
 const appPreferencesSchema = section({
   appearance: section({
     interfaceScale: v.fallback(v.picklist(INTERFACE_SCALES), defaults.appearance.interfaceScale),
@@ -370,11 +367,7 @@ const appPreferencesSchema = section({
     sort: v.fallback(v.picklist(COMMENT_SORTS), defaults.comments.sort)
   }),
   toolbar: toolbarLayoutSchema,
-  toolbarDock: section({
-    side: v.fallback(v.picklist(TOOLBAR_SIDES), defaults.toolbarDock.side),
-    align: v.fallback(v.picklist(TOOLBAR_ALIGNS), defaults.toolbarDock.align),
-    at: v.fallback(v.nullable(v.object({ x: toolbarShareSchema, y: toolbarShareSchema })), null)
-  }),
+  toolbarDock: toolbarDockSchema,
   frameHeader: frameHeaderSchema,
   onboarding: section({
     aiSetup: v.fallback(v.picklist(AI_SETUP_STATES), defaults.onboarding.aiSetup)
