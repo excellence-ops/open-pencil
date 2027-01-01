@@ -4,13 +4,13 @@ name: Before a pull request
 on:
   workflow_dispatch:
   push:
-    branches: [ci/component-sync]
+    branches: [ci/build-next]
 
 permissions:
   contents: read
 
 concurrency:
-  group: pre-pr
+  group: pre-pr-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -31,7 +31,7 @@ jobs:
       fail-fast: false
       matrix:
         ref:
-          - fix/save-after-replacing-nested-instance
+          - build/next
         part:
           - name: code quality
             packages: 'true'
