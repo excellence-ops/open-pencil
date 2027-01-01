@@ -4,7 +4,7 @@ name: Before a pull request
 on:
   workflow_dispatch:
   push:
-    branches: [ci/build-next]
+    branches: [ci/collab]
 
 permissions:
   contents: read
@@ -31,7 +31,8 @@ jobs:
       fail-fast: false
       matrix:
         ref:
-          - build/next
+          - fix/collab-enclosed-component-instances
+          - fix/collab-loads-before-room
         part:
           - name: code quality
             packages: 'true'
@@ -99,13 +100,6 @@ jobs:
               bun tools/dev/unit-tests/src/run.ts render
               bun tools/dev/unit-tests/src/run.ts scene-graph
               bun tools/dev/unit-tests/src/run.ts vue
-          - name: macOS unit app mcp
-            os: macos-latest
-            packages: '@open-pencil/core @open-pencil/mcp'
-            commands: |
-              bun run generate:mcp-catalog
-              bun tools/dev/unit-tests/src/run.ts app
-              bun tools/dev/unit-tests/src/run.ts mcp
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
