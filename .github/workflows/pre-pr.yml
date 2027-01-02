@@ -31,75 +31,20 @@ jobs:
       fail-fast: false
       matrix:
         ref:
+          - master
           - fix/collab-enclosed-component-instances
           - fix/collab-loads-before-room
         part:
-          - name: code quality
-            packages: 'true'
-            commands: |
-              bun run check:commits --from "$BASE" --to "$HEAD_SHA"
-              bun run format:check
-              bun run lint
-              bun run typecheck
-              bun run check:test-types
-              bun run check:native-test
-              bun run check:specs
-              bun run check:tools
-              bun run check:arch
-              bun run test:type-shapes
-              bun run check:cloud-off
-              bun run check:workflows
-              bun run check:dockerfiles
-          - name: package integrity
-            packages: 'true'
-            commands: |
-              bun run build:cli-programs --platforms containers
-              bun run test:packages
-              bun run test:cli-programs --platforms containers
-              bun run check:deps
-              bun run check:monorepo
-          - name: repository hygiene
-            packages: '@open-pencil/core @open-pencil/mcp'
-            commands: |
-              bun run check:icons
-              bun run check:i18n
-              bun run check:docs
-              bun run check:changelog
-              bun run check:audit
-              bun run check:secrets
-              bun run generate:mcp-catalog
-              bun run test:tools
-              bun packages/html-engine/scripts/wasm.ts
-              bun run test:kits
-              bun run test:dupes
-              bun run test:dupes:helpers
-              bun run test:dupes:rust
-          - name: storybook and feedback
-            packages: 'true'
-            commands: |
-              bun run build-storybook
-              GITHUB_REPOSITORY=open-pencil/open-pencil bun run test:feedback
-          - name: unit app cli core
+          - name: repeat 1
             packages: '@open-pencil/core @open-pencil/mcp'
             commands: |
               bun run generate:mcp-catalog
-              bun tools/dev/unit-tests/src/run.ts app
-              bun tools/dev/unit-tests/src/run.ts cli
-              bun tools/dev/unit-tests/src/run.ts core
-          - name: unit dom fig mcp
+              f=0; for i in $(seq 1 100); do bun test tests/integration/collab/cloud/conflicts.test.ts > out.txt 2>&1 || { f=$((f+1)); grep '^(fail)' out.txt; }; done; echo "REPEAT failed $f of 100"
+          - name: repeat 2
             packages: '@open-pencil/core @open-pencil/mcp'
             commands: |
               bun run generate:mcp-catalog
-              bun tools/dev/unit-tests/src/run.ts dom
-              bun tools/dev/unit-tests/src/run.ts fig
-              bun tools/dev/unit-tests/src/run.ts mcp
-          - name: unit render scene-graph vue
-            packages: '@open-pencil/core @open-pencil/mcp'
-            commands: |
-              bun run generate:mcp-catalog
-              bun tools/dev/unit-tests/src/run.ts render
-              bun tools/dev/unit-tests/src/run.ts scene-graph
-              bun tools/dev/unit-tests/src/run.ts vue
+              f=0; for i in $(seq 1 100); do bun test tests/integration/collab/cloud/conflicts.test.ts > out.txt 2>&1 || { f=$((f+1)); grep '^(fail)' out.txt; }; done; echo "REPEAT failed $f of 100"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
