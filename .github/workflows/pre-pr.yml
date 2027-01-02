@@ -15,7 +15,7 @@ concurrency:
 
 env:
   NODE_OPTIONS: --max-old-space-size=6144
-  BASE: d33c872874a04b59688ad440c5bcbd0905e668ad
+  BASE: 00af804a545aa81ad650604b9861d33bc350ac87
   LFS: tests/fixtures/gold-preview.fig,tests/fixtures/circle-text.fig,tests/fixtures/slots.fig,tests/fixtures/variable-override-precedence.fig,tests/fixtures/fonts/*
   GIT_AUTHOR_NAME: ci
   GIT_AUTHOR_EMAIL: ci@localhost
@@ -31,7 +31,7 @@ jobs:
       fail-fast: false
       matrix:
         ref:
-          - build/next
+          - fix/room-saver-upload-test
         part:
           - name: code quality
             packages: 'true'
@@ -99,6 +99,21 @@ jobs:
               bun tools/dev/unit-tests/src/run.ts render
               bun tools/dev/unit-tests/src/run.ts scene-graph
               bun tools/dev/unit-tests/src/run.ts vue
+        include:
+          - ref: master
+            part:
+              name: under load
+              packages: '@open-pencil/core @open-pencil/mcp'
+              commands: |
+                bun run generate:mcp-catalog
+                one() { bun test tests/integration/collab/cloud/conflicts.test.ts > "$RUNNER_TEMP/out-$1.txt" 2>&1 || echo "LOADFAIL $(grep -m1 '^(fail)' "$RUNNER_TEMP/out-$1.txt")"; }; export -f one; seq 1 160 | xargs -P 12 -I{} bash -c 'one {}' | sort | uniq -c; echo "LOAD done"
+          - ref: fix/room-saver-upload-test
+            part:
+              name: under load
+              packages: '@open-pencil/core @open-pencil/mcp'
+              commands: |
+                bun run generate:mcp-catalog
+                one() { bun test tests/integration/collab/cloud/conflicts.test.ts > "$RUNNER_TEMP/out-$1.txt" 2>&1 || echo "LOADFAIL $(grep -m1 '^(fail)' "$RUNNER_TEMP/out-$1.txt")"; }; export -f one; seq 1 160 | xargs -P 12 -I{} bash -c 'one {}' | sort | uniq -c; echo "LOAD done"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
