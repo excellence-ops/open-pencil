@@ -15,7 +15,7 @@ concurrency:
 
 env:
   NODE_OPTIONS: --max-old-space-size=6144
-  BASE: eb60cb10c8262f7958cd0a96e1c7ab9ed9d9555e
+  BASE: d33c872874a04b59688ad440c5bcbd0905e668ad
   LFS: tests/fixtures/gold-preview.fig,tests/fixtures/circle-text.fig,tests/fixtures/slots.fig,tests/fixtures/variable-override-precedence.fig,tests/fixtures/fonts/*
   GIT_AUTHOR_NAME: ci
   GIT_AUTHOR_EMAIL: ci@localhost
